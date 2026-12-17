@@ -734,6 +734,31 @@ img { max-width: 100%; display: block; }
   font-weight: 600;
 }
 
+/* Adresa boxu. Stejný bílý dlaždicový podklad jako KPI nad nabídkou. */
+.phero__misto {
+  margin-top: var(--space-6);
+  max-width: 46ch;
+  padding: var(--space-5);
+  background: var(--neutral-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.phero__misto p {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+.phero__misto a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  margin-top: var(--space-2);
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  font-size: var(--text-sm);
+}
+
 /* ------------------------------------------------------------ nabídka boxu */
 .offer {
   background: var(--ink-800);
