@@ -64,7 +64,8 @@ const NAZVY_PLATEB: Record<string, string> = {
  * z cizího API a objednat se online nedají — nabídka na zboží, které si
  * návštěvník nemůže koupit, je přesně to, co Google trestá.
  */
-const MAPA = 'https://www.google.com/maps?q=50.7257565,15.6071063'
+// Profil firmy v Mapách Google. Souřadnice v geo zůstávají zvlášť.
+const MAPA = 'https://www.google.com/maps?cid=5372323592934019901'
 const lat = box?.gps?.lat ?? 50.7257565
 const lng = box?.gps?.lng ?? 15.6071063
 // 24/7 i chybějící doba se zapisují jako všech sedm dnů od půlnoci do půlnoci.
