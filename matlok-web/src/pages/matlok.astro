@@ -52,46 +52,64 @@ const NAZVY_PLATEB: Record<string, string> = {
 }
 
 /**
- * Prodejní box jako Store — podtyp LocalBusiness. Vydá se jen tehdy, když
- * je v Sanity vyplněná GPS. Obchodní zápis bez ověřitelného místa je podle
- * pravidel Google zavádějící údaj, ne užitečná informace; souřadnice jsou
- * zatím otevřený bod v ZADANI.md. Jakmile je někdo doplní, uzel se objeví
- * sám a v kódu se nic měnit nemusí.
+ * Prodejní box jako Store — podtyp LocalBusiness.
+ *
+ * Název, lokalita, GPS, otevírací doba a platby jdou ze Sanity, když
+ * tam jsou. Ulice, PSČ, telefon, e-mail, odkaz na mapu a zápis nonstop
+ * provozu mají zálohu — ověřené údaje boxu ve Špindlerově Mlýně. Uzel
+ * se vydá vždycky: bez místa by Google obchodní zápis zahodil, a záložní
+ * souřadnice místo drží i když je GPS v Sanity prázdné.
  *
  * Jednotlivé produkty se do dat nedávají. Sortiment i zásoby se mění
  * z cizího API a objednat se online nedají — nabídka na zboží, které si
  * návštěvník nemůže koupit, je přesně to, co Google trestá.
  */
-const prodejna = box?.gps
-  ? {
-      '@type': 'Store',
-      '@id': `${zaklad}/matlok#box`,
-      name: box.nazev,
-      url: `${zaklad}/matlok`,
-      parentOrganization: {'@id': `${zaklad}/#organizace`},
-      address: {'@type': 'PostalAddress', addressLocality: box.lokalita, addressCountry: 'CZ'},
-      geo: {'@type': 'GeoCoordinates', latitude: box.gps.lat, longitude: box.gps.lng},
-      // 24/7 se zapisuje jako všech sedm dnů od půlnoci do půlnoci.
-      ...(box.oteviraciDoba === '24/7'
-        ? {
-            openingHoursSpecification: [
-              {
-                '@type': 'OpeningHoursSpecification',
-                dayOfWeek: [
-                  'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
-                ],
-                opens: '00:00',
-                closes: '23:59',
-              },
+const MAPA = 'https://www.google.com/maps?q=50.7257565,15.6071063'
+const lat = box?.gps?.lat ?? 50.7257565
+const lng = box?.gps?.lng ?? 15.6071063
+// 24/7 i chybějící doba se zapisují jako všech sedm dnů od půlnoci do půlnoci.
+const nonstop = !box?.oteviraciDoba || box.oteviraciDoba === '24/7'
+
+const prodejna = {
+  '@type': 'Store',
+  '@id': `${zaklad}/matlok#box`,
+  name: box?.nazev || 'MATLOK',
+  url: `${zaklad}/matlok`,
+  parentOrganization: {'@id': `${zaklad}/#organizace`},
+  telephone: site.telefon?.trim() || '+420 606 367 423',
+  email: site.email?.trim() || 'info@matlok.cz',
+  sameAs: site.socialniSite?.length
+    ? site.socialniSite.map((s) => s.url)
+    : ['https://www.instagram.com/matlok.box/'],
+  hasMap: MAPA,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Krkonošská',
+    addressLocality: box?.lokalita || 'Špindlerův Mlýn',
+    postalCode: '543 51',
+    addressCountry: 'CZ',
+  },
+  geo: {'@type': 'GeoCoordinates', latitude: lat, longitude: lng},
+  openingHours: nonstop ? 'Mo-Su 00:00-23:59' : box?.oteviraciDoba,
+  ...(nonstop
+    ? {
+        openingHoursSpecification: [
+          {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: [
+              'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
             ],
-          }
-        : {}),
-      ...(box.platby?.length
-        ? {paymentAccepted: box.platby.map((p) => NAZVY_PLATEB[p]).filter(Boolean).join(', ')}
-        : {}),
-      currenciesAccepted: 'CZK',
-    }
-  : null
+            opens: '00:00',
+            closes: '23:59',
+          },
+        ],
+      }
+    : {}),
+  ...(box?.platby?.length
+    ? {paymentAccepted: box.platby.map((p) => NAZVY_PLATEB[p]).filter(Boolean).join(', ')}
+    : {}),
+  currenciesAccepted: 'CZK',
+}
 
 const uzly = [drobecky(zaklad, [{nazev: 'Matlok', cesta: '/matlok'}]), prodejna]
 ---
@@ -112,6 +130,12 @@ const uzly = [drobecky(zaklad, [{nazev: 'Matlok', cesta: '/matlok'}]), prodejna]
             <p class="eyebrow">{obsah.heroEyebrow}</p>
             <h1>{obsah.heroNadpis}<br /><span class="tip">{obsah.heroNadpisTip}</span></h1>
             <p class="lead">{obsah.heroLead}</p>
+            <div class="phero__misto">
+              <p>
+                Krkonošská, 543 51 Špindlerův Mlýn – uprostřed ulice, vedle městského stánku u vánočního stromu
+              </p>
+              <a href={MAPA} target="_blank" rel="noopener">Zobrazit na mapě</a>
+            </div>
             {
               obsah.heroTlacitka && obsah.heroTlacitka.length > 0 && (
                 <div class="ctas">
