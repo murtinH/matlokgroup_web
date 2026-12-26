@@ -60,10 +60,17 @@ Settings → Variables and Secrets.
 |---|---|---|
 | `SANITY_WRITE_TOKEN` | *(token ze Sanity, viz níž)* | **Secret** |
 | `RESEND_API_KEY` | *(klíč z Resendu)* | **Secret** |
+| `ELEVENLABS_API_KEY` | *(klíč z ElevenLabs, Conversational AI)* | **Secret** |
+| `ELEVENLABS_AGENT_ID` | *(ID agenta)* | **Secret** nebo Variable |
+| `ELEVENLABS_AGENT_PHONE_NUMBER_ID` | *(ID telefonního čísla agenta)* | **Secret** nebo Variable |
 
-**Nic dalšího tam nepatří.** Veřejné identifikátory Sanity jsou
-v `src/lib/konfigurace.ts` — build i serverový skript je čtou odtud,
-takže se nemůžou rozejít a nemusí se nikde klikat.
+Veřejné identifikátory Sanity jsou v `src/lib/konfigurace.ts` — build
+i serverový skript je čtou odtud, takže se nemůžou rozejít a nemusí
+se nikde klikat.
+
+Dokud tři proměnné ElevenLabs nejsou vyplněné, stránka `/konzultace`
+funguje, ale `POST /api/ai-callback` vrátí `503` a srozumitelnou hlášku.
+Worker kvůli tomu nespadne.
 
 `NODE_VERSION` nastavovat nemusíš, Cloudflare sám používá Node 24.
 
@@ -296,6 +303,8 @@ Po zveřejnění textu ve Studiu je změna na webu do zhruba dvou minut.
 - `worker/index.ts` — směrování, přesměrování z www
 - `worker/poptavka.ts` — validace, honeypot, omezení počtu odeslání,
   zápis do Sanity, notifikační e-mail
+- `worker/ai-callback.ts` — zpětné volání z `/konzultace`, souhlas,
+  normalizace telefonu, volání ElevenLabs
 - `src/components/CookieLista.astro` — souhlas, analytika až po něm
 - `public/_headers` — bezpečnostní hlavičky, trvalá cache pro soubory s otiskem
 - `public/robots.txt` — pravidla pro roboty a odkaz na mapu webu
@@ -335,6 +344,31 @@ a mapa webu musí vrátit `200`.
 Jednorázově: Search Console → matlok.cz → Soubory Sitemap → vložit
 `sitemap-index.xml` → Odeslat. Bez toho Google mapu najde taky, ale
 trvá to déle a nevidíš, co s ní udělal.
+
+---
+
+## 8 · [ty] ElevenLabs — zpětné volání z /konzultace
+
+Stránka `/konzultace` po odeslání formuláře volá `POST /api/ai-callback`.
+Worker pak spustí odchozí hovor přes ElevenLabs Conversational AI
+(`POST https://api.elevenlabs.io/v1/convai/twilio/outbound-call`).
+
+V Cloudflare → Settings → Variables and Secrets nastav:
+
+| Název | Kde ho vzít |
+|---|---|
+| `ELEVENLABS_API_KEY` | ElevenLabs → API Keys. Typ **Secret**. |
+| `ELEVENLABS_AGENT_ID` | Conversational AI → vybraný agent |
+| `ELEVENLABS_AGENT_PHONE_NUMBER_ID` | Phone Numbers u stejného agenta (Twilio) |
+
+Do promptu agenta patří dynamické proměnné `{{name}}`, `{{company}}`,
+`{{website}}` a `{{preference}}`. Worker je posílá v
+`conversation_initiation_client_data.dynamic_variables`.
+
+Bez těchto tří hodnot Worker nespadne. Formulář dostane `503` a návštěvník
+uvidí, ať napíše na `info@matlok.cz`.
+
+Lokálně patří stejné názvy do `.dev.vars` (šablona je v `.env.example`).
 
 ---
 

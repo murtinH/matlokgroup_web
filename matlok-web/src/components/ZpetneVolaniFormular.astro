@@ -1,0 +1,187 @@
+---
+/**
+ * Formulář zpětného volání na /konzultace.
+ * Souhlas je povinný a ve výchozím stavu nezaškrtnutý.
+ */
+---
+
+<form class="form" id="ai-callback" method="post" action="/api/ai-callback" novalidate>
+  <span class="form__legend">Zpětné volání</span>
+  <div class="fields">
+    <div>
+      <label class="form__label" for="cb-jmeno">Jméno / firma</label>
+      <input
+        type="text"
+        id="cb-jmeno"
+        name="jmeno"
+        placeholder="Jan Novák, Penzion U Lesa"
+        autocomplete="name"
+        required
+        maxlength="200"
+      />
+    </div>
+
+    <div>
+      <label class="form__label" for="cb-telefon">Telefon</label>
+      <input
+        type="tel"
+        id="cb-telefon"
+        name="telefon"
+        placeholder="702 020 751"
+        autocomplete="tel"
+        inputmode="tel"
+        required
+        maxlength="40"
+      />
+    </div>
+
+    <div>
+      <label class="form__label" for="cb-web">Současný web nebo Instagram <span class="form__volitelne">nepovinné</span></label>
+      <input
+        type="text"
+        id="cb-web"
+        name="web"
+        placeholder="www.example.cz nebo @ucet"
+        autocomplete="url"
+        maxlength="200"
+      />
+    </div>
+
+    <fieldset class="segset">
+      <legend class="form__legend">Preferovaný způsob konzultace</legend>
+      <div class="seg seg--2">
+        <label class="seg__o" for="pref-osobne">
+          <input type="radio" id="pref-osobne" name="preference" value="osobne" required />
+          <span class="seg__t">Osobně v Krkonoších</span>
+          <span class="seg__d">Kolegové se zastaví u vás. Schůzka trvá půl hodiny.</span>
+        </label>
+        <label class="seg__o" for="pref-online">
+          <input type="radio" id="pref-online" name="preference" value="online" required />
+          <span class="seg__t">Online</span>
+          <span class="seg__d">Projdeme to přes video. Dá se sdílet obrazovka a ukázat příklady.</span>
+        </label>
+      </div>
+    </fieldset>
+
+    {/* Past na roboty. Skutečný návštěvník ji nevidí. */}
+    <div class="honeypot" aria-hidden="true">
+      <label for="cb-website">Nevyplňujte</label>
+      <input type="text" id="cb-website" name="website" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <label class="souhlas" for="cb-consent">
+      <input type="checkbox" id="cb-consent" name="consent" value="true" required />
+      <span>
+        Souhlasím, aby mi na uvedené číslo ihned zavolal AI hlasový asistent Matlok Group s.r.o.
+        za účelem domluvení nezávazné konzultace.
+      </span>
+    </label>
+
+    <button class="btn btn--primary" type="submit">Zavolejte mi</button>
+    <small>
+      Hovor vede AI asistent, ne člověk. Cílem je jen krátce projít, co potřebujete, a domluvit
+      konzultaci. Podrobnosti jsou v{' '}
+      <a href="/ochrana-osobnich-udaju">zásadách ochrany osobních údajů</a>.
+    </small>
+  </div>
+</form>
+
+<div class="form" id="ai-callback-potvrzeni" hidden role="status">
+  <p class="form__hotovo">Děkujeme, náš AI asistent vám právě volá…</p>
+</div>
+
+<script>
+  const formular = document.getElementById('ai-callback') as HTMLFormElement | null
+  const potvrzeni = document.getElementById('ai-callback-potvrzeni')
+
+  /** Stejná pravidla jako na serveru: české číslo skončí v E.164. */
+  function normalizujTelefon(vstup: string): string | null {
+    let s = vstup.trim().replace(/[\s()./-]/g, '')
+    if (s.startsWith('00')) s = `+${s.slice(2)}`
+    if (!s.startsWith('+')) {
+      const cislice = s.replace(/\D/g, '')
+      if (cislice.length === 9) s = `+420${cislice}`
+      else if (cislice.startsWith('420') && cislice.length === 12) s = `+${cislice}`
+      else return null
+    }
+    if (!/^\+[1-9]\d{7,14}$/.test(s)) return null
+    if (s.startsWith('+420') && !/^\+420\d{9}$/.test(s)) return null
+    return s
+  }
+
+  function ukazChybu(zprava: string) {
+    if (!formular) return
+    let chyba = formular.querySelector('.form__chyba')
+    if (!chyba) {
+      chyba = document.createElement('p')
+      chyba.className = 'form__chyba'
+      chyba.setAttribute('role', 'alert')
+      formular.querySelector('button[type="submit"]')?.insertAdjacentElement('afterend', chyba)
+    }
+    chyba.textContent = zprava
+  }
+
+  if (formular) {
+    formular.addEventListener('submit', async (e) => {
+      e.preventDefault()
+
+      const data = new FormData(formular)
+      const jmeno = String(data.get('jmeno') ?? '').trim()
+      const telefon = String(data.get('telefon') ?? '').trim()
+      const preference = String(data.get('preference') ?? '')
+      const souhlas = formular.querySelector<HTMLInputElement>('#cb-consent')?.checked
+
+      if (!jmeno) {
+        ukazChybu('Vyplňte prosím jméno nebo firmu.')
+        return
+      }
+      if (!telefon || !normalizujTelefon(telefon)) {
+        ukazChybu('Zkontrolujte prosím telefon. Zadejte české číslo, například 702 020 751.')
+        return
+      }
+      if (preference !== 'osobne' && preference !== 'online') {
+        ukazChybu('Vyberte prosím, zda preferujete osobní schůzku, nebo online.')
+        return
+      }
+      if (!souhlas) {
+        ukazChybu('Bez souhlasu s hovorem AI asistenta vám zavolat nemůžeme.')
+        return
+      }
+
+      const tlacitko = formular.querySelector<HTMLButtonElement>('button[type="submit"]')
+      const puvodni = tlacitko?.textContent
+      if (tlacitko) {
+        tlacitko.disabled = true
+        tlacitko.textContent = 'Spojuji hovor…'
+      }
+      formular.querySelector('.form__chyba')?.remove()
+
+      try {
+        const odpoved = await fetch(formular.action, {
+          method: 'POST',
+          headers: {Accept: 'application/json'},
+          body: new FormData(formular),
+        })
+        const telo = (await odpoved.json().catch(() => null)) as {ok?: boolean; chyba?: string} | null
+
+        if (!odpoved.ok || !telo?.ok) {
+          throw new Error(telo?.chyba || 'Hovor se teď nepodařilo spojit.')
+        }
+
+        formular.hidden = true
+        if (potvrzeni) potvrzeni.hidden = false
+        potvrzeni?.scrollIntoView({block: 'nearest', behavior: 'smooth'})
+      } catch (chyba) {
+        if (tlacitko) {
+          tlacitko.disabled = false
+          tlacitko.textContent = puvodni ?? 'Zavolejte mi'
+        }
+        ukazChybu(
+          chyba instanceof Error && chyba.message
+            ? chyba.message
+            : 'Odeslání se nepovedlo. Zkuste to prosím znovu, nebo nám napište na info@matlok.cz.',
+        )
+      }
+    })
+  }
+</script>

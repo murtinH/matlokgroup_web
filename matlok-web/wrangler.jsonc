@@ -38,6 +38,10 @@
   // jsou v src/lib/konfigurace.ts, odkud je čte build webu i tenhle skript.
   // Proměnné z "vars" totiž platí jen za běhu, ne při buildu.
   //
-  // SANITY_WRITE_TOKEN a RESEND_API_KEY sem NEPATŘÍ. Vkládají se
-  // v Cloudflare jako šifrované proměnné (Settings → Variables and Secrets).
+  // SANITY_WRITE_TOKEN, RESEND_API_KEY a klíče ElevenLabs sem NEPATŘÍ.
+  // Vkládají se v Cloudflare jako šifrované proměnné
+  // (Settings → Variables and Secrets):
+  //   ELEVENLABS_API_KEY
+  //   ELEVENLABS_AGENT_ID
+  //   ELEVENLABS_AGENT_PHONE_NUMBER_ID
 }
