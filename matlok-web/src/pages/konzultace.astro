@@ -6,7 +6,7 @@
  * do konce listopadu sem nepatří — kampaň už skončila.
  *
  * Obsah je v kódu, ne v Sanity: je to kampaňová stránka se souhlasem
- * k automatickému hovoru a text se nemá v redakci omylem přepsat.
+ * ke zpětnému zavolání a text se nemá v redakci omylem přepsat.
  */
 import Base from '../layouts/Base.astro'
 import Navigace from '../components/Navigace.astro'
@@ -31,12 +31,12 @@ const uzly = [
     provider: {'@id': `${zaklad}/#organizace`},
     areaServed: 'Krkonoše a okolí',
     description:
-      'Weby na míru od A do Z pro firmy v Krkonoších. Konzultace a cenová nabídka zdarma. Od 15 000 Kč, nejsme plátci DPH.',
+      'Weby na míru od A do Z pro firmy v Krkonoších. Konzultace a cenová nabídka zdarma. Od 15 000 Kč.',
     offers: {
       '@type': 'Offer',
       price: 15000,
       priceCurrency: 'CZK',
-      description: 'Od 15 000 Kč. Nejsme plátci DPH, ceny jsou konečné. Přesná nabídka zdarma.',
+      description: 'Od 15 000 Kč. Přesná nabídka zdarma.',
     },
   },
 ]
@@ -60,7 +60,7 @@ const vyhody = [
   {
     n: '04',
     nadpis: 'Jsme odsud',
-    text: 'Jsme z Krkonoš, nejsme agentura z Prahy. Přijedeme, nafotíme to na místě a víte, komu voláte. Nejsme plátci DPH, takže ceny v nabídce jsou konečné.',
+    text: 'Jsme z Krkonoš, nejsme agentura z Prahy. Přijedeme, nafotíme to na místě a víte, komu voláte.',
   },
 ]
 ---
@@ -68,7 +68,7 @@ const vyhody = [
 <Base
   nastaveni={site}
   titulek="Konzultace webu — Digital Services"
-  popis="Weby na míru pro firmy v Krkonoších a okolí. Konzultace i cenová nabídka zdarma. Od 15 000 Kč, nejsme plátci DPH."
+  popis="Weby na míru pro firmy v Krkonoších a okolí. Konzultace i cenová nabídka zdarma. Od 15 000 Kč."
   pozadi="neutral-100"
 >
   <Navigace nastaveni={site} aktivni="/sluzby" />
@@ -82,11 +82,11 @@ const vyhody = [
           <p class="lead">
             Děláme weby na míru od A do Z — stránky, focení u vás, texty i Instagram.
             Konzultace na třicet minut i cenová nabídka jsou zdarma a nezávazné.
-            Můžete si také nechat ihned zavolat od AI hlasového asistenta. Během dvou minut
-            s vámi projde, co potřebujete, a domluví termín.
+            Nechte nám kontakt a ozveme se co nejdříve, telefonicky nebo e-mailem,
+            a domluvíme termín.
           </p>
           <div class="ctas">
-            <a class="btn btn--primary" href="#zpetne-volani">Nechat si zavolat</a>
+            <a class="btn btn--primary" href="#zpetne-volani">Domluvit konzultaci</a>
             <a class="btn btn--ghost" href="/kontakt">Napsat poptávku</a>
           </div>
         </div>
@@ -120,9 +120,8 @@ const vyhody = [
           <h2>Od 15&nbsp;000&nbsp;Kč</h2>
           <p class="lead">
             Jednodušší web začíná na patnácti tisících. Přesné číslo dostanete v nabídce
-            a ta je zdarma. Nejsme plátci DPH, takže co řekneme, to zaplatíte.
+            a ta je zdarma. Konzultace i nabídka jsou nezávazné.
           </p>
-          <p class="dphnote">Nejsme plátci DPH. Ceny jsou konečné. Konzultace a nabídka jsou zdarma a nezávazné.</p>
         </div>
       </div>
     </section>
@@ -131,12 +130,13 @@ const vyhody = [
       <div class="container">
         <div class="kgrid">
           <div class="khero__uvod">
-            <p class="promise">AI asistent zavolá hned</p>
+            <p class="promise">Ozveme se co nejdříve</p>
             <h2>Domluvme konzultaci</h2>
             <p class="lead lead--onink">
-              Nechte číslo a souhlas. AI hlasový asistent Matlok Group s.r.o. vám ihned
-              zavolá, během dvou minut s vámi projde, co potřebujete, a domluví
-              nezávaznou konzultaci — osobně v Krkonoších, nebo online.
+              Nechte kontakt a souhlas se zpětným zavoláním. Ozveme se co nejdříve —
+              telefonicky, nebo e-mailem — a domluvíme třicetiminutovou nezávaznou
+              konzultaci zdarma. Můžete ji mít osobně v Česku, online přes videohovor,
+              nebo telefonicky.
             </p>
             <p class="lead lead--onink" style="margin-top: var(--space-5)">
               Když vám volání nevyhovuje, napište poptávku na{' '}

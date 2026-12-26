@@ -69,8 +69,8 @@ i serverový skript je čtou odtud, takže se nemůžou rozejít a nemusí
 se nikde klikat.
 
 Dokud tři proměnné ElevenLabs nejsou vyplněné, stránka `/konzultace`
-funguje, ale `POST /api/ai-callback` vrátí `503` a srozumitelnou hlášku.
-Worker kvůli tomu nespadne.
+funguje: `POST /api/ai-callback` poptávku uloží do Sanity, pošle
+e-mailovou notifikaci a vrátí potvrzení. Odchozí hovor se nespustí.
 
 `NODE_VERSION` nastavovat nemusíš, Cloudflare sám používá Node 24.
 
@@ -303,8 +303,9 @@ Po zveřejnění textu ve Studiu je změna na webu do zhruba dvou minut.
 - `worker/index.ts` — směrování, přesměrování z www
 - `worker/poptavka.ts` — validace, honeypot, omezení počtu odeslání,
   zápis do Sanity, notifikační e-mail
-- `worker/ai-callback.ts` — zpětné volání z `/konzultace`, souhlas,
-  normalizace telefonu, volání ElevenLabs
+- `worker/ai-callback.ts` — poptávka z `/konzultace`, souhlas,
+  normalizace telefonu, zápis do Sanity, notifikace a volitelné
+  volání ElevenLabs
 - `src/components/CookieLista.astro` — souhlas, analytika až po něm
 - `public/_headers` — bezpečnostní hlavičky, trvalá cache pro soubory s otiskem
 - `public/robots.txt` — pravidla pro roboty a odkaz na mapu webu
@@ -350,8 +351,11 @@ trvá to déle a nevidíš, co s ní udělal.
 ## 8 · [ty] ElevenLabs — zpětné volání z /konzultace
 
 Stránka `/konzultace` po odeslání formuláře volá `POST /api/ai-callback`.
-Worker pak spustí odchozí hovor přes ElevenLabs Conversational AI
-(`POST https://api.elevenlabs.io/v1/convai/twilio/outbound-call`).
+Worker poptávku vždy uloží do Sanity a pošle notifikaci přes Resend.
+Když jsou vyplněné všechny tři proměnné ElevenLabs, spustí i odchozí
+hovor (`POST https://api.elevenlabs.io/v1/convai/twilio/outbound-call`).
+Když ElevenLabs není zapnuté nebo hovor selže, lead zůstane uložený
+a návštěvník dostane potvrzení.
 
 V Cloudflare → Settings → Variables and Secrets nastav:
 
@@ -365,8 +369,8 @@ Do promptu agenta patří dynamické proměnné `{{name}}`, `{{company}}`,
 `{{website}}` a `{{preference}}`. Worker je posílá v
 `conversation_initiation_client_data.dynamic_variables`.
 
-Bez těchto tří hodnot Worker nespadne. Formulář dostane `503` a návštěvník
-uvidí, ať napíše na `info@matlok.cz`.
+Bez těchto tří hodnot Worker nespadne. Poptávka se uloží a návštěvník
+uvidí potvrzení, že se ozveme.
 
 Lokálně patří stejné názvy do `.dev.vars` (šablona je v `.env.example`).
 
