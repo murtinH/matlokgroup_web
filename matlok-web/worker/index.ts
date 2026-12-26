@@ -26,8 +26,8 @@ export interface Env {
 
   /**
    * ElevenLabs Conversational AI — odchozí hovor z /konzultace.
-   * Nepovinné: dokud v Cloudflare nejsou, /api/ai-callback vrátí
-   * srozumitelnou chybu a Worker nespadne.
+   * Nepovinné: dokud v Cloudflare nejsou, /api/ai-callback lead uloží,
+   * pošle notifikaci a vrátí potvrzení. Hovor se nespustí.
    */
   ELEVENLABS_API_KEY?: string
   ELEVENLABS_AGENT_ID?: string

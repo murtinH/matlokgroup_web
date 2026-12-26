@@ -1,8 +1,9 @@
 import {defineField, defineType} from 'sanity'
 
 /**
- * Poptávka z formuláře. Zapisuje ji serverová funkce POST /api/poptavka,
- * v Studiu se jen čte — proto je celý dokument readOnly.
+ * Poptávka z formuláře. Zapisuje ji serverová funkce POST /api/poptavka
+ * nebo POST /api/ai-callback (landing /konzultace).
+ * V Studiu se jen čte — proto je celý dokument readOnly.
  *
  * POZOR na rozpor v zadání: kapitola 5 v ZADANI.md uvádí u leadu pole
  * "termin" a "elektrina", ale formulář v kapitole 3.1 je nesbírá — místo
@@ -25,6 +26,7 @@ export const lead = defineType({
           {title: 'Digitální řešení', value: 'services'},
           {title: 'Automat na lokalitu', value: 'automat'},
           {title: 'Něco jiného', value: 'jine'},
+          {title: 'Konzultace z /konzultace', value: 'konzultace'},
         ],
       },
     }),
@@ -82,6 +84,24 @@ export const lead = defineType({
     defineField({name: 'email', title: 'E-mail', type: 'string'}),
     defineField({name: 'telefon', title: 'Telefon', type: 'string'}),
     defineField({name: 'zprava', title: 'Zpráva', type: 'text', rows: 5}),
+    defineField({
+      name: 'zdroj',
+      title: 'Zdroj',
+      type: 'string',
+      hidden: ({document}) => document?.zamer !== 'konzultace',
+    }),
+    defineField({
+      name: 'web',
+      title: 'Web nebo Instagram',
+      type: 'string',
+      hidden: ({document}) => document?.zamer !== 'konzultace',
+    }),
+    defineField({
+      name: 'preference',
+      title: 'Forma konzultace',
+      type: 'string',
+      hidden: ({document}) => document?.zamer !== 'konzultace',
+    }),
     defineField({name: 'vytvoreno', title: 'Přijato', type: 'datetime'}),
   ],
   orderings: [
@@ -94,6 +114,7 @@ export const lead = defineType({
         services: 'Digitální řešení',
         automat: 'Automat',
         jine: 'Jiné',
+        konzultace: 'Konzultace',
       }
       const datum = vytvoreno ? new Date(vytvoreno).toLocaleDateString('cs-CZ') : '—'
       return {
