@@ -33,6 +33,12 @@ project ID a dataset jsou v `src/lib/konfigurace.ts`. Klíč potřebuje až
 `npm run cf:dev`, pokud chceš zkoušet odesílání formuláře; postup je
 v `.env.example`.
 
+Landing `/konzultace` umí zpětné volání přes `POST /api/ai-callback`.
+K tomu Worker potřebuje `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID`
+a `ELEVENLABS_AGENT_PHONE_NUMBER_ID` v `.dev.vars` nebo v Cloudflare.
+Agent v ElevenLabs má v promptu používat dynamické proměnné
+`{{name}}`, `{{company}}`, `{{website}}` a `{{preference}}`.
+
 Do Studia se přihlašuješ svým Sanity účtem. Projekt: `jew7wcoq`, dataset `production`.
 
 Potřebuješ Node 22.12 nebo novější (`node -v`).

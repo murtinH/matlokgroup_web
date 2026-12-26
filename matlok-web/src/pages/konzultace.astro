@@ -1,0 +1,156 @@
+---
+/**
+ * Landing page Digital Services pro firmy v Krkonoších.
+ *
+ * Text vychází ze skriptu Matlok Digital Services. Podzimní nabídka
+ * do konce listopadu sem nepatří — kampaň už skončila.
+ *
+ * Obsah je v kódu, ne v Sanity: je to kampaňová stránka se souhlasem
+ * k automatickému hovoru a text se nemá v redakci omylem přepsat.
+ */
+import Base from '../layouts/Base.astro'
+import Navigace from '../components/Navigace.astro'
+import Paticka from '../components/Paticka.astro'
+import ZpetneVolaniFormular from '../components/ZpetneVolaniFormular.astro'
+import StrukturovanaData from '../components/StrukturovanaData.astro'
+import {drobecky} from '../lib/drobecky'
+import {nastaveni} from '../lib/queries'
+
+const site = await nastaveni()
+
+const zaklad = (Astro.site?.href ?? 'https://matlok.cz/').replace(/\/$/, '')
+const uzly = [
+  drobecky(zaklad, [
+    {nazev: 'Digital Services', cesta: '/sluzby'},
+    {nazev: 'Konzultace', cesta: '/konzultace'},
+  ]),
+  {
+    '@type': 'Service',
+    name: 'Weby na míru — Digital Services',
+    serviceType: 'Tvorba webu',
+    provider: {'@id': `${zaklad}/#organizace`},
+    areaServed: 'Krkonoše a okolí',
+    description:
+      'Weby na míru od A do Z pro firmy v Krkonoších. Konzultace a cenová nabídka zdarma. Od 15 000 Kč, nejsme plátci DPH.',
+    offers: {
+      '@type': 'Offer',
+      price: 15000,
+      priceCurrency: 'CZK',
+      description: 'Od 15 000 Kč. Nejsme plátci DPH, ceny jsou konečné. Přesná nabídka zdarma.',
+    },
+  },
+]
+
+const vyhody = [
+  {
+    n: '01',
+    nadpis: 'Od A do Z',
+    text: 'Neděláme jen web. Přijedeme, nafotíme to u vás, napíšeme texty, postavíme stránky a pak se staráme o Instagram. Jeden dodavatel, jedna faktura, jeden člověk, kterému voláte.',
+  },
+  {
+    n: '02',
+    nadpis: 'Levný provoz',
+    text: 'Náš web vás na provozu stojí pár stovek měsíčně, ne tisíce. Nemá co se rozbít při aktualizaci — nejsou tam pluginy, které je potřeba pořád opravovat.',
+  },
+  {
+    n: '03',
+    nadpis: 'Obsah si měníte sami',
+    text: 'Ceník nebo menu si přepíšete z mobilu za minutu. Zaučíme vás a je to v ceně. Když si nevíte rady, ozveme se do 24 hodin.',
+  },
+  {
+    n: '04',
+    nadpis: 'Jsme odsud',
+    text: 'Jsme z Krkonoš, nejsme agentura z Prahy. Přijedeme, nafotíme to na místě a víte, komu voláte. Nejsme plátci DPH, takže ceny v nabídce jsou konečné.',
+  },
+]
+---
+
+<Base
+  nastaveni={site}
+  titulek="Konzultace webu — Digital Services"
+  popis="Weby na míru pro firmy v Krkonoších a okolí. Konzultace i cenová nabídka zdarma. Od 15 000 Kč, nejsme plátci DPH."
+  pozadi="neutral-100"
+>
+  <Navigace nastaveni={site} aktivni="/sluzby" />
+
+  <main>
+    <section class="phero">
+      <div class="container">
+        <div class="phero__uvod konzultace__uvod">
+          <p class="eyebrow">Digital Services</p>
+          <h1>Web pro firmy v Krkonoších<br /><span class="tip">Konzultace zdarma</span></h1>
+          <p class="lead">
+            Děláme weby na míru od A do Z — stránky, focení u vás, texty i Instagram.
+            Konzultace na třicet minut i cenová nabídka jsou zdarma a nezávazné.
+            Můžete si také nechat ihned zavolat od AI hlasového asistenta. Během dvou minut
+            s vámi projde, co potřebujete, a domluví termín.
+          </p>
+          <div class="ctas">
+            <a class="btn btn--primary" href="#zpetne-volani">Nechat si zavolat</a>
+            <a class="btn btn--ghost" href="/kontakt">Napsat poptávku</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="sechead reveal">
+          <p class="eyebrow">Čím se lišíme</p>
+          <h2>Čtyři věci, které firmám v okolí sedí</h2>
+        </div>
+        <div class="kroky">
+          {
+            vyhody.map((v) => (
+              <article class="krok reveal">
+                <div class="krok__n">{v.n}</div>
+                <h3>{v.nadpis}</h3>
+                <p>{v.text}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="background: var(--neutral-0)">
+      <div class="container">
+        <div class="cenabox reveal">
+          <p class="eyebrow">Cena</p>
+          <h2>Od 15&nbsp;000&nbsp;Kč</h2>
+          <p class="lead">
+            Jednodušší web začíná na patnácti tisících. Přesné číslo dostanete v nabídce
+            a ta je zdarma. Nejsme plátci DPH, takže co řekneme, to zaplatíte.
+          </p>
+          <p class="dphnote">Nejsme plátci DPH. Ceny jsou konečné. Konzultace a nabídka jsou zdarma a nezávazné.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="khero" id="zpetne-volani">
+      <div class="container">
+        <div class="kgrid">
+          <div class="khero__uvod">
+            <p class="promise">AI asistent zavolá hned</p>
+            <h2>Domluvme konzultaci</h2>
+            <p class="lead lead--onink">
+              Nechte číslo a souhlas. AI hlasový asistent Matlok Group s.r.o. vám ihned
+              zavolá, během dvou minut s vámi projde, co potřebujete, a domluví
+              nezávaznou konzultaci — osobně v Krkonoších, nebo online.
+            </p>
+            <p class="lead lead--onink" style="margin-top: var(--space-5)">
+              Když vám volání nevyhovuje, napište poptávku na{' '}
+              <a href="/kontakt" style="color: var(--azure-400)">stránce Kontakt</a>.
+              Ozveme se do jednoho pracovního dne.
+            </p>
+          </div>
+          <ZpetneVolaniFormular />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Paticka nastaveni={site} />
+
+  <StrukturovanaData nastaveni={site} uzly={uzly} />
+</Base>

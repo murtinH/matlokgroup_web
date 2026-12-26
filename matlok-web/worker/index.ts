@@ -13,6 +13,7 @@
  * kde je Cloudflare drží jako šifrované proměnné.
  */
 import {zpracujPoptavku} from './poptavka'
+import {zpracujAiCallback} from './ai-callback'
 import {nabidkaAutomatu} from './automat'
 
 export interface Env {
@@ -22,6 +23,15 @@ export interface Env {
   SANITY_WRITE_TOKEN: string
   RESEND_API_KEY?: string
   MUJAUTOMAT_API_KEY?: string
+
+  /**
+   * ElevenLabs Conversational AI — odchozí hovor z /konzultace.
+   * Nepovinné: dokud v Cloudflare nejsou, /api/ai-callback vrátí
+   * srozumitelnou chybu a Worker nespadne.
+   */
+  ELEVENLABS_API_KEY?: string
+  ELEVENLABS_AGENT_ID?: string
+  ELEVENLABS_AGENT_PHONE_NUMBER_ID?: string
 
   /**
    * Tajný protějšek klíče Turnstile. Když chybí, ochrana formuláře
@@ -52,6 +62,13 @@ export default {
         return new Response('Metoda není povolena.', {status: 405, headers: {allow: 'POST'}})
       }
       return zpracujPoptavku(request, env)
+    }
+
+    if (adresa.pathname === '/api/ai-callback') {
+      if (request.method !== 'POST') {
+        return new Response('Metoda není povolena.', {status: 405, headers: {allow: 'POST'}})
+      }
+      return zpracujAiCallback(request, env)
     }
 
     if (adresa.pathname === '/api/automat') {

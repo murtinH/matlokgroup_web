@@ -1838,3 +1838,53 @@ details.faq p { font-size: var(--text-sm); color: var(--text-secondary); margin:
   transition: all var(--dur-fast) var(--ease-out);
 }
 .offer__vic:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.5); }
+
+/* ============================================================
+   STRÁNKA /konzultace
+   Landing Digital Services. Formulář bere tmavý vzhled z /kontakt.
+   ============================================================ */
+.konzultace__uvod { max-width: 70ch; }
+.khero h2 { color: #fff; }
+.cenabox { max-width: 62ch; }
+.cenabox h2 { margin-bottom: var(--space-4); }
+.seg--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 700px) { .seg--2 { grid-template-columns: minmax(0, 1fr); } }
+.form__label {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: var(--space-2);
+}
+.form__volitelne {
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(255, 255, 255, 0.38);
+}
+.souhlas {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7em;
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.78);
+  cursor: pointer;
+}
+.souhlas input {
+  width: 1.15em;
+  height: 1.15em;
+  margin: 0.2em 0 0;
+  padding: 0;
+  flex: none;
+  accent-color: var(--azure-500);
+}
+.form__hotovo {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+}
